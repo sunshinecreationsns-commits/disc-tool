@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>資産形成タイプ診断</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Zen+Kaku+Gothic+New:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface2: #f0f2f5;
+    --border: #dde1ea;
+    --text: #1a1e2e;
+    --muted: #4b5563;
+    --D: #e85d3a;
+    --I: #f5a623;
+    --S: #4caf8a;
+    --C: #5b8cdb;
+    --gold: #b8922e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,0,0,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+
+  .header-badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 4px 14px;
+    margin-bottom: 20px;
+    opacity: 1;
+  }
+
+  .header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+    color: #111827;
+  }
+
+  .header h1 span {
+    color: var(--gold);
+  }
+
+  .header p {
+    color: #374151;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    line-height: 1.8;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    margin-bottom: 40px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), #e8c97a);
+    border-radius: 2px;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Screen management */
+  .screen { display: none; animation: fadeIn .4s ease; }
+  .screen.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Question card */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 36px 32px;
+    margin-bottom: 24px;
+  }
+
+  .question-num {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  .question-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.7;
+    margin-bottom: 10px;
+    color: #111827;
+  }
+
+  .question-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  /* Options */
+  .options { display: grid; gap: 10px; }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: left;
+  }
+
+  .option:hover {
+    border-color: var(--gold);
+    background: rgba(184,146,46,.06);
+  }
+
+  .option.selected {
+    border-color: var(--gold);
+    background: rgba(184,146,46,.1);
+  }
+
+  .option-letter {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0;
+    transition: all .2s;
+  }
+
+  .option.selected .option-letter {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .option-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    padding-top: 4px;
+  }
+
+  /* Nav buttons */
+  .nav-row {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    padding: 12px 28px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
+
+  .btn-primary {
+    background: var(--gold);
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover { background: #e8c97a; }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* Type selection (intro screen) */
+  .type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 500px) { .type-grid { grid-template-columns: 1fr; } }
+
+  .type-card {
+    padding: 24px 20px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all .25s;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .type-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    transition: height .25s;
+  }
+
+  .type-card[data-type="D"]::before { background: var(--D); }
+  .type-card[data-type="I"]::before { background: var(--I); }
+  .type-card[data-type="S"]::before { background: var(--S); }
+  .type-card[data-type="C"]::before { background: var(--C); }
+
+  .type-card:hover, .type-card.selected {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,.12);
+  }
+
+  .type-card[data-type="D"]:hover,
+  .type-card[data-type="D"].selected { border-color: var(--D); background: rgba(212,74,40,.05); }
+  .type-card[data-type="I"]:hover,
+  .type-card[data-type="I"].selected { border-color: var(--I); background: rgba(212,137,10,.05); }
+  .type-card[data-type="S"]:hover,
+  .type-card[data-type="S"].selected { border-color: var(--S); background: rgba(46,143,110,.05); }
+  .type-card[data-type="C"]:hover,
+  .type-card[data-type="C"].selected { border-color: var(--C); background: rgba(58,110,192,.05); }
+
+  .type-letter {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .type-card[data-type="D"] .type-letter { color: var(--D); }
+  .type-card[data-type="I"] .type-letter { color: var(--I); }
+  .type-card[data-type="S"] .type-letter { color: var(--S); }
+  .type-card[data-type="C"] .type-letter { color: var(--C); }
+
+  .type-name { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+
+  .type-desc { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+  /* Result screen */
+  .result-type-header {
+    padding: 36px 32px;
+    border-radius: 4px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-type-header::after {
+    content: attr(data-letter);
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Noto Serif JP', serif;
+    font-size: 100px;
+    font-weight: 700;
+    opacity: .06;
+    line-height: 1;
+  }
+
+  .result-type-header[data-type="D"] { background: linear-gradient(135deg, rgba(212,74,40,.08), rgba(212,74,40,.03)); border: 1px solid rgba(232,93,58,.3); }
+  .result-type-header[data-type="I"] { background: linear-gradient(135deg, rgba(212,137,10,.08), rgba(212,137,10,.03)); border: 1px solid rgba(245,166,35,.3); }
+  .result-type-header[data-type="S"] { background: linear-gradient(135deg, rgba(46,143,110,.08), rgba(46,143,110,.03)); border: 1px solid rgba(76,175,138,.3); }
+  .result-type-header[data-type="C"] { background: linear-gradient(135deg, rgba(58,110,192,.08), rgba(58,110,192,.03)); border: 1px solid rgba(91,140,219,.3); }
+
+  .result-tag {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .result-type-header[data-type="D"] .result-tag { color: var(--D); }
+  .result-type-header[data-type="I"] .result-tag { color: var(--I); }
+  .result-type-header[data-type="S"] .result-tag { color: var(--S); }
+  .result-type-header[data-type="C"] .result-tag { color: var(--C); }
+
+  .result-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(16px, 3vw, 22px);
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    color: #111827;
+  }
+
+  .result-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* Score bars */
+  .score-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+  }
+
+  .score-section h3 {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .score-label { font-size: 12px; width: 60px; flex-shrink: 0; }
+  .score-track { flex: 1; height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .score-bar { height: 100%; border-radius: 4px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+  .score-val { font-size: 11px; color: var(--muted); width: 30px; text-align: right; }
+
+  /* Advice sections */
+  .advice-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .advice-tab {
+    padding: 12px 20px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all .2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+  }
+
+  .advice-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .advice-tab:hover:not(.active) { color: var(--text); }
+
+  .advice-panels {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    padding: 28px 28px;
+    margin-bottom: 28px;
+  }
+
+  .advice-panel { display: none; }
+  .advice-panel.active { display: block; animation: fadeIn .3s ease; }
+
+  .advice-headline {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.7;
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+
+  .brake-box {
+    background: rgba(255,255,255,.03);
+    border-left: 2px solid var(--border);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .brake-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .brake-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #4b5563;
+    font-style: italic;
+  }
+
+  .reframe-box {
+    background: rgba(184,146,46,.07);
+    border-left: 2px solid var(--gold);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .reframe-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+    opacity: 1;
+  }
+
+  .reframe-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .advice-body {
+    font-size: 13px;
+    line-height: 1.9;
+    color: #4b5563;
+    margin-bottom: 16px;
+  }
+
+  /* Checklist */
+  .checklist {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  .checklist h3 {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .check-item:last-child { border-bottom: none; }
+
+  .check-box {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    transition: all .2s;
+  }
+
+  .check-item.done .check-box {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .check-tick { font-size: 11px; color: #ffffff; display: none; }
+  .check-item.done .check-tick { display: block; }
+
+  .check-content {}
+  .check-title { font-size: 13px; margin-bottom: 3px; }
+  .check-item.done .check-title { text-decoration: line-through; color: var(--muted); }
+  .check-detail { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+  .restart-row { text-align: center; padding-top: 12px; }
+
+  .btn-restart {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 12px 32px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all .2s;
+  }
+
+  .btn-restart:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 32px 0;
+  }
+
+  /* Intro question section */
+  .intro-section {
+    margin-bottom: 28px;
+  }
+
+  .intro-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-badge">DiSC × 資産形成</div>
+    <h1>あなたの<span>性格タイプ</span>に合った<br>資産形成アドバイス</h1>
+    <p>あなたの行動特性を診断し、<br>収入・支出・投資の観点から最適なアドバイスを提供します。</p>
+  </div>
+
+  <!-- SCREEN 1: Type selection -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-section">
+      <div class="intro-label">STEP 01 — タイプ選択</div>
+      <div class="question-card">
+        <div class="question-text">まず、あなたが最も近いと感じる行動スタイルを選んでください</div>
+        <div class="question-sub">わからない場合は、職場や日常での自分の行動パターンを思い浮かべてみてください。</div>
+        <div class="type-grid" id="type-grid">
+          <div class="type-card" data-type="D">
+            <div class="type-letter">D</div>
+            <div class="type-name">主導型（Dominance）</div>
+            <div class="type-desc">目標志向で決断が速い。結果を重視し、課題に真っ向から立ち向かう。主導権を持って物事を進めることを好む。</div>
+          </div>
+          <div class="type-card" data-type="I">
+            <div class="type-letter">I</div>
+            <div class="type-name">感化型（Influence）</div>
+            <div class="type-desc">楽観的で人付き合いが得意。表現力があり、周囲を巻き込む力がある。感情豊かで新しいことへの好奇心が強い。</div>
+          </div>
+          <div class="type-card" data-type="S">
+            <div class="type-letter">S</div>
+            <div class="type-name">安定型（Steadiness）</div>
+            <div class="type-desc">協調性が高く穏やか。チームの調和を大切にする。変化より安定を好み、コツコツと継続することが得意。</div>
+          </div>
+          <div class="type-card" data-type="C">
+            <div class="type-letter">C</div>
+            <div class="type-name">慎重型（Conscientiousness）</div>
+            <div class="type-desc">分析的で正確さを重視。データや事実に基づいて慎重に判断。高い品質基準を持ち、完璧を求める傾向がある。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="intro-section">
+      <div class="intro-label">STEP 02 — 詳細診断（オプション）</div>
+      <div class="question-card">
+        <div class="question-text">より精度の高い診断を行いますか？</div>
+        <div class="question-sub">追加の3問に答えることで、あなたの傾向をより詳しく分析します。</div>
+        <div class="options" id="detail-options">
+          <div class="option" data-val="yes">
+            <div class="option-letter">A</div>
+            <div class="option-text">はい、追加の質問に答えて詳しく診断する（推奨）</div>
+          </div>
+          <div class="option" data-val="no">
+            <div class="option-letter">B</div>
+            <div class="option-text">いいえ、タイプ選択のみでアドバイスを見る</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-primary" id="intro-next" disabled>次へ進む →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Detail questions -->
+  <div class="screen" id="screen-questions">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="q-label">質問 1 / 3</span>
+        <span id="q-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <div id="q-container"></div>
+
+    <div class="nav-row">
+      <button class="btn btn-ghost" id="q-back">← 戻る</button>
+      <button class="btn btn-primary" id="q-next" disabled>次へ →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Result -->
+  <div class="screen" id="screen-result">
+    <div id="result-content"></div>
+    <div class="restart-row">
+      <button class="btn-restart" id="btn-restart">もう一度診断する</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 'q1',
+    text: 'お金について考えるとき、最も近い気持ちはどれですか？',
+    sub: '直感的に選んでください。',
+    options: [
+      { text: '早く増やしたい。時間を無駄にしたくない。', scores: {D:3,I:1,S:0,C:0} },
+      { text: '周りの人も豊かになってほしい。お金は楽しく使うもの。', scores: {D:0,I:3,S:1,C:0} },
+      { text: '家族や将来のために、確実に守りたい。', scores: {D:0,I:0,S:3,C:1} },
+      { text: '正しい方法を理解してから、慎重に動きたい。', scores: {D:0,I:0,S:1,C:3} },
+    ]
+  },
+  {
+    id: 'q2',
+    text: '投資について、最も当てはまる考えはどれですか？',
+    sub: '',
+    options: [
+      { text: '自分でコントロールできないなら不安だが、やらなければ損だとも思う。', scores: {D:3,I:0,S:1,C:0} },
+      { text: 'なんとなく難しそうで、まだ手をつけていない。', scores: {D:0,I:3,S:1,C:0} },
+      { text: '減るのが怖くて、なかなか踏み出せない。', scores: {D:0,I:0,S:3,C:1} },
+      { text: 'きちんと理解してからでないと、始める気になれない。', scores: {D:0,I:1,S:0,C:3} },
+    ]
+  },
+  {
+    id: 'q3',
+    text: '家計管理において、あなたのスタイルに近いのはどれですか？',
+    sub: '',
+    options: [
+      { text: '目標を決めたら一気に行動する。細かい管理は苦手。', scores: {D:3,I:1,S:0,C:0} },
+      { text: '気がついたら使いすぎていることがある。', scores: {D:1,I:3,S:0,C:0} },
+      { text: 'コツコツ記録したいが、変化が苦手で現状維持になりがち。', scores: {D:0,I:0,S:3,C:1} },
+      { text: '細かく分析・比較してから決めるが、決断に時間がかかる。', scores: {D:0,I:0,S:1,C:3} },
+    ]
+  },
+  {
+    id: 'q4',
+    text: '新しいことを始めるとき、あなたはどのように動きますか？',
+    sub: '',
+    options: [
+      { text: 'とにかく先に動いて、問題は後から考える。', scores: {D:3,I:1,S:0,C:0} },
+      { text: '誰かを巻き込みながら、楽しく進めていく。', scores: {D:0,I:3,S:1,C:0} },
+      { text: '周囲の様子を見てから、慎重に一歩を踏み出す。', scores: {D:0,I:0,S:3,C:1} },
+      { text: '十分な情報を集めてから、計画的に始める。', scores: {D:0,I:0,S:1,C:3} },
+    ]
+  },
+  {
+    id: 'q5',
+    text: '職場や日常で、あなたが最も大切にしていることは何ですか？',
+    sub: '',
+    options: [
+      { text: '目標を達成すること。結果を出すこと。', scores: {D:3,I:0,S:0,C:1} },
+      { text: '楽しい雰囲気と良い人間関係。', scores: {D:0,I:3,S:1,C:0} },
+      { text: 'チームの調和と周囲との協力。', scores: {D:0,I:1,S:3,C:0} },
+      { text: '正確さと品質の高さ。', scores: {D:0,I:0,S:1,C:3} },
+    ]
+  },
+  {
+    id: 'q6',
+    text: '収入を増やすために、まずやりそうなことはどれですか？',
+    sub: '',
+    options: [
+      { text: '転職・独立など、大胆なキャリアチェンジを検討する。', scores: {D:3,I:1,S:0,C:0} },
+      { text: '人脈やSNSを活用して、新しい仕事の縁を探す。', scores: {D:0,I:3,S:0,C:0} },
+      { text: '今の職場で着実に評価を上げ、昇給を目指す。', scores: {D:0,I:0,S:3,C:1} },
+      { text: '市場データを調べ、自分の適正年収を把握してから動く。', scores: {D:1,I:0,S:0,C:3} },
+    ]
+  },
+  {
+    id: 'q7',
+    text: 'お金が思ったより減ってしまったとき、どう感じますか？',
+    sub: '',
+    options: [
+      { text: '悔しい。すぐに取り戻す方法を考える。', scores: {D:3,I:0,S:0,C:1} },
+      { text: 'しょうがない、また頑張ろうと気持ちを切り替える。', scores: {D:0,I:3,S:1,C:0} },
+      { text: '不安になり、しばらく気になって落ち着かない。', scores: {D:0,I:0,S:3,C:1} },
+      { text: '原因を分析し、再発しないよう対策を立てる。', scores: {D:1,I:0,S:0,C:3} },
+    ]
+  },
+  {
+    id: 'q8',
+    text: '将来の生活について、最も近いイメージはどれですか？',
+    sub: '',
+    options: [
+      { text: '自分の力で大きな成果を上げ、自由な生活を手に入れたい。', scores: {D:3,I:1,S:0,C:0} },
+      { text: '好きな人たちと楽しく、充実した毎日を送りたい。', scores: {D:0,I:3,S:1,C:0} },
+      { text: '家族が安心して暮らせる、安定した生活を築きたい。', scores: {D:0,I:0,S:3,C:1} },
+      { text: '計画通りに資産を積み上げ、経済的に自立したい。', scores: {D:1,I:0,S:1,C:3} },
+    ]
+  },
+  {
+    id: 'q9',
+    text: '節約や支出管理について、正直なところどう思いますか？',
+    sub: '',
+    options: [
+      { text: '細かい節約より、収入を増やす方が効率的だと思う。', scores: {D:3,I:1,S:0,C:0} },
+      { text: '大事なのはわかるが、ついつい使いすぎてしまう。', scores: {D:0,I:3,S:0,C:0} },
+      { text: 'きちんと管理したいが、変化を起こすのが億劫。', scores: {D:0,I:0,S:3,C:1} },
+      { text: '最適な方法を調べて、徹底的に最適化したい。', scores: {D:0,I:0,S:0,C:3} },
+    ]
+  },
+  {
+    id: 'q10',
+    text: '友人から「一緒に投資を始めよう」と誘われたら？',
+    sub: '',
+    options: [
+      { text: '自分でリサーチして、独自に判断してから決める。', scores: {D:3,I:0,S:0,C:2} },
+      { text: '面白そう！一緒にやってみようと乗り気になる。', scores: {D:0,I:3,S:1,C:0} },
+      { text: '友人を信頼しているが、急がずじっくり考えてから返事する。', scores: {D:0,I:1,S:3,C:0} },
+      { text: 'まずその投資の詳細なデータや実績を見せてほしいと言う。', scores: {D:0,I:0,S:0,C:3} },
+    ]
+  },
+  {
+    id: 'q11',
+    text: '仕事での意思決定スタイルに最も近いのはどれですか？',
+    sub: '',
+    options: [
+      { text: '直感と経験を信じて、素早く決断する。', scores: {D:3,I:1,S:0,C:0} },
+      { text: 'チームの雰囲気や周囲の反応を見ながら決める。', scores: {D:0,I:3,S:1,C:0} },
+      { text: '全員が納得できる方向を探してから決める。', scores: {D:0,I:0,S:3,C:1} },
+      { text: 'データや根拠を揃えてから、論理的に決断する。', scores: {D:0,I:0,S:0,C:3} },
+    ]
+  },
+  {
+    id: 'q12',
+    text: '老後の資産準備について、あなたの本音はどれですか？',
+    sub: '',
+    options: [
+      { text: '老後より今。稼ぎ続ける自分を作る方が重要だ。', scores: {D:3,I:1,S:0,C:0} },
+      { text: 'なんとかなると思っているが、具体的には動けていない。', scores: {D:0,I:3,S:1,C:0} },
+      { text: '不安はあるが、何から始めれば良いかわからず止まっている。', scores: {D:0,I:0,S:3,C:1} },
+      { text: '長期シミュレーションを立てて、計画的に準備したい。', scores: {D:0,I:0,S:1,C:3} },
+    ]
+  }
+];
+
+const TYPES = {
+  D: {
+    color: '#e85d3a',
+    name: '主導型',
+    en: 'Dominance',
+    tagline: 'あなたの決断力が、未来を切り拓く最強のエンジンになります',
+    icon: '▲',
+    advice: {
+      income: {
+        headline: 'リーダーシップを活かし、収入の上限を自ら設計する',
+        brake: '「今の環境でまず実績を積んでから」と思って、好機を先送りにしていませんか？',
+        reframe: '実績は動きながらつくるもの。あなたの決断力を求める場所は、今すぐ存在します。',
+        body: '職務経歴書を今すぐ更新し、転職市場での自分の市場価値を数字で確認しましょう。目標年収を具体的に設定したうえで、その金額を実現している企業・ポジションを3社リストアップしてみてください。あなたは「動ける状態」を常に維持することが最大の資産です。',
+      },
+      spending: {
+        headline: '節約を「戦略的な軍資金管理」として楽しむ',
+        brake: '「細かいお金の管理は性に合わない」と、固定費の見直しを後回しにしていませんか？',
+        reframe: '節約は我慢ではなく、理想の未来を最短で手に入れるための資金配分です。',
+        body: '月1回だけ、固定費（サブスクリプション・保険・通信費）をリストアップし、「この費用は目標に貢献しているか？」と問い直しましょう。毎月の無駄削減額を「投資追加資金」として可視化することで、コスト管理がゲーム感覚になります。',
+      },
+      invest: {
+        headline: '「何もしないこと」こそ最大のリスクと捉え直す',
+        brake: '「自分でコントロールできないものにお金を預けるのは性に合わない」と感じていませんか？',
+        reframe: '投資を始めないこと＝インフレという市場に無条件で負け続けることです。',
+        body: 'まず「NISAつみたて投資枠」で月3万円からスタートしましょう。全世界株式インデックスファンドを1本選ぶだけでOKです。下落時に「何かしたい」と感じたときこそ、あえて動かない「静かな決断」があなたの最も価値ある行動です。四半期に1回だけポートフォリオを確認するルールを設け、それ以外は画面を見ない規律を持ちましょう。',
+      },
+      checklist: [
+        { title: '職務経歴書を今週中に更新する', detail: 'Wordで最新の実績・スキルを記入。30分で完了できます。' },
+        { title: '固定費リストを作成し、削れる項目を1つ特定する', detail: '銀行明細から自動引き落とし項目を書き出すだけでOK。' },
+        { title: 'NISAつみたて投資枠を開設（または増額）する', detail: '証券会社のアプリから10分で設定完了。まず月3,000円から。' },
+        { title: '全世界株式インデックスファンドを1本選んで積立設定する', detail: 'eMAXIS Slim 全世界株式（オール・カントリー）が定番。' },
+        { title: '「投資口座は四半期1回しか見ない」ルールをカレンダーに設定する', detail: '過剰な確認は感情的売買の引き金になります。' },
+      ]
+    }
+  },
+  I: {
+    color: '#f5a623',
+    name: '感化型',
+    en: 'Influence',
+    tagline: 'あなたの明るさと人との繋がりが、豊かな未来を引き寄せます',
+    icon: '●',
+    advice: {
+      income: {
+        headline: '広い人脈を「信頼の資産」として収入に変える',
+        brake: '「今の職場の人間関係が心地よいから」と、もっと活躍できる場への挑戦を躊躇していませんか？',
+        reframe: '人脈は持っているだけでは機能しません。あなたが動くことで初めて収入に変わります。',
+        body: 'SNS（LinkedInやX）で自分の専門性を週1回発信してみましょう。「教えられること」を1つ言語化するだけで、あなたを求める人が現れます。信頼できる知人3人に「自分の強みを一言で言うとどう見える？」と聞いてみると、新しい収入機会の種が見つかります。',
+      },
+      spending: {
+        headline: '「見栄・付き合い出費」を見極め、本当の豊かさを守る',
+        brake: '「断るのが悪い気がして」「せっかくだから」と、気づけば今月も使いすぎていませんか？',
+        reframe: '本当の豊かさは未来の安心にあります。今の出費が「喜びのため」か「不安から」かを分けましょう。',
+        body: '毎月の「付き合い出費」をカテゴリで分けてみてください。「心から楽しんだ支出」と「断れなかった支出」を色分けするだけで、意識が変わります。「自動積立」を設定して先に貯蓄・投資分を確保し、残りの中で自由に楽しむ仕組みをつくりましょう。',
+      },
+      invest: {
+        headline: '投資を「世界中の人々の成長を応援すること」と捉え直す',
+        brake: '「投資って殺伐としていて自分には向かない気がする」と感じていませんか？',
+        reframe: 'インデックス投資とは、世界中の企業で働く何億人もの人々の努力に乗ること。あなたの価値観と一致します。',
+        body: '感情の波に左右されないよう、「自動積立」設定一択です。毎月の設定さえ完了すれば、あとは大切な人との時間を楽しんでください。SNSで「株が下がった」という投稿が増えたときは、むしろ「積立量が増えるチャンス」と読み替えましょう。友人に投資を勧めたくなった際は、まず自分の成功体験ができてから。',
+      },
+      checklist: [
+        { title: 'SNS（LinkedIn/X）で自分の専門性を1回発信してみる', detail: '「こんなことが得意です」という投稿1本から始めましょう。' },
+        { title: '信頼できる知人3人に自分の強みを聞く', detail: '「私の強みを一言で言うとどう見える？」と聞くだけでOK。' },
+        { title: '先取り自動積立をNISAで設定する', detail: '給料日翌日に自動で積立されるよう設定。金額は月3,000円からでOK。' },
+        { title: '今月の出費を「楽しんだ支出」と「断れなかった支出」に分類する', detail: '家計アプリで色分けするだけで意識が変わります。' },
+        { title: '全世界株式インデックスファンドを1本設定する', detail: '選ぶのは1本だけ。考えすぎないことが大切です。' },
+      ]
+    }
+  },
+  S: {
+    color: '#4caf8a',
+    name: '安定型',
+    en: 'Steadiness',
+    tagline: 'あなたの実直さと継続力こそが、最後に大きな安心を築きます',
+    icon: '■',
+    advice: {
+      income: {
+        headline: '誠実さを正しく評価してくれる環境を自ら選ぶ勇気を持つ',
+        brake: '「今の職場の人が好きだから」「変化が不安だから」と、適正な報酬を諦めていませんか？',
+        reframe: '今の環境に留まることも選択ですが、あなたの誠実さを正当に評価する場所は必ず存在します。',
+        body: 'まず転職サイトへの登録（無料）だけしてみましょう。「転職する」と決める必要はありません。市場での自分の価値を知ることが目的です。現職の給与と市場水準のギャップを数字で把握するだけで、次のアクションが見えてきます。',
+      },
+      spending: {
+        headline: '「一度設定すれば終わり」の仕組みで固定費を最適化する',
+        brake: '「いつか見直そう」「今は忙しいから」と、隠れた固定費の無駄が積み重なっていませんか？',
+        reframe: '変化への抵抗感は自然なこと。でも「一度だけ向き合う」ことで、その後はずっと楽になります。',
+        body: '今週末1時間だけ、銀行・クレジットカードの明細を確認してください。使っていないサブスクや、見直せる保険料・通信費を1つ特定するだけで、毎月の節約額が確定します。一度設定すれば、あとは自動で最適化が続きます。',
+      },
+      invest: {
+        headline: '「もう一つの安定した柱」として投資を捉え直す',
+        brake: '「大切なお金が減ったらどうしよう」「今のままで十分では？」と思っていませんか？',
+        reframe: '現状維持は安全ではありません。インフレにより、預金だけでは実質的に価値が目減りし続けます。投資は「今の安心を守るための手段」です。',
+        body: 'まず月3,000円からNISAつみたて投資枠で全世界株式インデックスファンドを積み立ててみましょう。一度設定すれば、あとは何もしなくてよいのが最大の魅力です。下落ニュースを見たら「積立量が増えるタイミング」と捉え、画面を閉じましょう。あなたのコツコツ続ける才能が、時間とともに確実に実を結びます。',
+      },
+      checklist: [
+        { title: '転職サイトに登録する（決断しなくてOK）', detail: 'doda・リクナビNEXTなど1サイトへの登録だけ。市場価値を知るだけでも価値があります。' },
+        { title: '今週末1時間、固定費の明細を確認する', detail: '使っていないサブスクを1つ解約するだけで月数百〜数千円の節約に。' },
+        { title: 'NISAつみたて投資枠を月3,000円で設定する', detail: '「まず小さく始める」が安定型の最適解。増額はいつでもできます。' },
+        { title: '全世界株式インデックス1本を選び、自動積立を設定する', detail: '一度設定したら基本的にそのままでOKです。' },
+        { title: '「投資口座は月1回しか確認しない」ルールを決める', detail: '毎日確認すると不安が増します。月末だけに限定しましょう。' },
+      ]
+    }
+  },
+  C: {
+    color: '#5b8cdb',
+    name: '慎重型',
+    en: 'Conscientiousness',
+    tagline: 'あなたの緻密な分析と正確な判断が、揺るぎない富を築き上げます',
+    icon: '◆',
+    advice: {
+      income: {
+        headline: '自分の市場価値をデータで分析し、論理的に最適解を選ぶ',
+        brake: '「まだ準備が足りない」「もっと実績を積んでから」と、完璧を求めて行動を先送りにしていませんか？',
+        reframe: '市場は常に動いています。完璧な準備を待つことは、機会損失という最大のリスクを生みます。',
+        body: 'Glassdoor・openworkなどで自分の職種・年次の給与データを収集し、現職との乖離率を数値化しましょう。乖離が15%以上あれば、転職活動を開始する論理的な根拠になります。職務経歴書を「実績の定量化」を意識して更新することが、報酬最大化への最短ルートです。',
+      },
+      spending: {
+        headline: '預金金利・還元率を徹底比較し、最適な家計設計を構築する',
+        brake: '「調べ始めると時間が無限にかかる」「完璧な答えが出るまで変えられない」と感じていませんか？',
+        reframe: '「80点の家計最適化を今日実行する」ことは、「100点を探し続けること」より常に合理的です。',
+        body: '高利率の預金口座（SBI・楽天など）への移行、高還元率クレジットカードへの統一、格安SIMへの変更という3点の比較表を作成しましょう。1回の調査で一生機能する仕組みができます。完璧な答えではなく「現状より明らかに優れている答え」を基準にすることが、分析の終着点です。',
+      },
+      invest: {
+        headline: '「時間を味方にすること」が最大の論理的優位性だと認識する',
+        brake: '「あらゆるリスクを検討し、100%納得できる答えが出るまで動くべきではない」と考えていませんか？',
+        reframe: '検討に時間をかけることは、機会損失という最大のリスクを負うことと等価です。分散投資という歴史が証明した最適解を盾に、今すぐ動く論理的根拠は十分あります。',
+        body: '全世界株式インデックスファンド（例：eMAXIS Slim全世界株式）を選ぶ根拠は、過去100年のデータが示す「長期分散投資の優位性」です。信託報酬が0.1%台のものを選び、NISAつみたて枠で毎月自動積立を設定しましょう。マーケットのノイズを無視して淡々とロジックを遂行することが、あなたの最大の武器です。検討に使える時間の上限を「今日中」と設定してください。',
+      },
+      checklist: [
+        { title: 'Glassdoor/openworkで自分の市場年収データを収集する', detail: '職種・年次・業界の3軸で比較。現職との差分を数値化しましょう。' },
+        { title: '固定費3点（通信・保険・預金）の比較表を作成する', detail: '1時間で完成する表1枚が、生涯の節約につながります。' },
+        { title: 'eMAXIS Slim全世界株式の過去実績データを確認する', detail: '長期チャートを見ることで、積立継続の論理的根拠を得られます。' },
+        { title: 'NISAつみたて投資枠を今日中に設定する（上限は今日）', detail: '「今日中」という期限が、過剰分析を防ぐための論理的制約です。' },
+        { title: '投資の確認頻度を「四半期1回」とカレンダーに登録する', detail: '頻繁な確認は感情的判断を誘発します。ルール化で防ぎましょう。' },
+      ]
+    }
+  }
+};
+
+let selectedType = null;
+let doDetail = null;
+let answers = [];
+let currentQ = 0;
+let scores = {D:0,I:0,S:0,C:0};
+
+// デフォルトで詳細診断「はい」を選択済みにする
+doDetail = true;
+document.querySelector('#detail-options .option[data-val="yes"]').classList.add('selected');
+
+// Type card selection
+document.querySelectorAll('.type-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedType = card.dataset.type;
+    checkIntroReady();
+  });
+});
+
+// Detail option selection
+document.querySelectorAll('#detail-options .option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    document.querySelectorAll('#detail-options .option').forEach(o => o.classList.remove('selected'));
+    opt.classList.add('selected');
+    doDetail = opt.dataset.val === 'yes';
+    checkIntroReady();
+  });
+});
+
+function checkIntroReady() {
+  document.getElementById('intro-next').disabled = !selectedType;
+}
+
+document.getElementById('intro-next').addEventListener('click', () => {
+  if (doDetail) {
+    scores = {D:0,I:0,S:0,C:0};
+    // Prime with type selection
+    Object.keys(scores).forEach(k => scores[k] += (k === selectedType ? 5 : 0));
+    currentQ = 0;
+    renderQuestion();
+    showScreen('screen-questions');
+  } else {
+    renderResult(selectedType);
+    showScreen('screen-result');
+  }
+});
+
+document.getElementById('q-next').addEventListener('click', () => {
+  if (currentQ < QUESTIONS.length - 1) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    const finalType = calcType();
+    renderResult(finalType);
+    showScreen('screen-result');
+  }
+});
+
+document.getElementById('q-back').addEventListener('click', () => {
+  if (currentQ === 0) {
+    showScreen('screen-intro');
+  } else {
+    currentQ--;
+    renderQuestion();
+  }
+});
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  const pct = Math.round((currentQ / QUESTIONS.length) * 100);
+  document.getElementById('q-label').textContent = `質問 ${currentQ + 1} / ${QUESTIONS.length}`;
+  document.getElementById('q-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('q-next').disabled = true;
+  document.getElementById('q-next').textContent = currentQ === QUESTIONS.length - 1 ? '結果を見る →' : '次へ →';
+
+  let html = `<div class="question-card">
+    <div class="question-num">QUESTION ${currentQ + 1}</div>
+    <div class="question-text">${q.text}</div>
+    ${q.sub ? `<div class="question-sub">${q.sub}</div>` : ''}
+    <div class="options" id="opts">`;
+
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const sel = answers[currentQ] === i ? 'selected' : '';
+    html += `<div class="option ${sel}" data-idx="${i}" data-q="${currentQ}">
+      <div class="option-letter">${letters[i]}</div>
+      <div class="option-text">${opt.text}</div>
+    </div>`;
+  });
+
+  html += `</div></div>`;
+  document.getElementById('q-container').innerHTML = html;
+
+  if (answers[currentQ] !== undefined) {
+    document.getElementById('q-next').disabled = false;
+  }
+
+  document.querySelectorAll('#opts .option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const idx = parseInt(opt.dataset.idx);
+      const qIdx = parseInt(opt.dataset.q);
+      // Revert old score if any
+      if (answers[qIdx] !== undefined) {
+        const old = QUESTIONS[qIdx].options[answers[qIdx]].scores;
+        Object.keys(old).forEach(k => scores[k] -= old[k]);
+      }
+      answers[qIdx] = idx;
+      const newS = QUESTIONS[qIdx].options[idx].scores;
+      Object.keys(newS).forEach(k => scores[k] += newS[k]);
+      document.querySelectorAll('#opts .option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      document.getElementById('q-next').disabled = false;
+    });
+  });
+}
+
+function calcType() {
+  return Object.entries(scores).sort((a,b) => b[1]-a[1])[0][0];
+}
+
+function renderResult(type) {
+  const t = TYPES[type];
+  const total = Object.values(scores).reduce((a,b) => a+b, 0) || 1;
+  const scoreHtml = Object.entries(scores).map(([k,v]) => {
+    const pct = Math.round((v / total) * 100);
+    return `<div class="score-row">
+      <div class="score-label" style="color:${TYPES[k].color}">${TYPES[k].name.replace('型','')}</div>
+      <div class="score-track"><div class="score-bar" style="width:${pct}%;background:${TYPES[k].color}"></div></div>
+      <div class="score-val">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  const checkHtml = t.advice.checklist.map((c, i) => `
+    <div class="check-item" data-idx="${i}">
+      <div class="check-box"><span class="check-tick">✓</span></div>
+      <div class="check-content">
+        <div class="check-title">${c.title}</div>
+        <div class="check-detail">${c.detail}</div>
+      </div>
+    </div>`).join('');
+
+  const areas = [
+    { id: 'income', label: '収入', emoji: '💼' },
+    { id: 'spending', label: '支出', emoji: '💳' },
+    { id: 'invest', label: '投資', emoji: '📈' },
+  ];
+
+  const tabsHtml = areas.map((a, i) =>
+    `<button class="advice-tab${i===0?' active':''}" data-area="${a.id}">${a.emoji} ${a.label}</button>`
+  ).join('');
+
+  const panelsHtml = areas.map((a, i) => {
+    const adv = t.advice[a.id];
+    return `<div class="advice-panel${i===0?' active':''}" data-area="${a.id}">
+      <div class="advice-headline">${adv.headline}</div>
+      <div class="brake-box">
+        <div class="brake-label">心のブレーキ</div>
+        <div class="brake-text">${adv.brake}</div>
+      </div>
+      <div class="reframe-box">
+        <div class="reframe-label">視点の転換</div>
+        <div class="reframe-text">${adv.reframe}</div>
+      </div>
+      <div class="advice-body">${adv.body}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('result-content').innerHTML = `
+    <div class="result-type-header" data-type="${type}" data-letter="${type}">
+      <div class="result-tag">${type} TYPE — ${t.en}</div>
+      <div class="result-title">${t.name} / ${t.tagline}</div>
+      <div class="result-subtitle">あなたの行動特性を活かした、収入・支出・投資の戦略をご覧ください。</div>
+    </div>
+
+    ${doDetail ? `<div class="score-section">
+      <h3>診断スコア内訳</h3>
+      ${scoreHtml}
+    </div>` : ''}
+
+    <div class="advice-tabs">${tabsHtml}</div>
+    <div class="advice-panels">${panelsHtml}</div>
+
+    <div class="checklist">
+      <h3>今すぐ始める アクションチェックリスト</h3>
+      ${checkHtml}
+    </div>
+  `;
+
+  // Tab switching
+  document.querySelectorAll('.advice-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.advice-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.advice-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelector(`.advice-panel[data-area="${tab.dataset.area}"]`).classList.add('active');
+    });
+  });
+
+  // Checklist toggle
+  document.querySelectorAll('.check-item').forEach(item => {
+    item.addEventListener('click', () => item.classList.toggle('done'));
+  });
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+document.getElementById('btn-restart').addEventListener('click', () => {
+  selectedType = null;
+  doDetail = true;
+  answers = [];
+  currentQ = 0;
+  scores = {D:0,I:0,S:0,C:0};
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('#detail-options .option').forEach(o => o.classList.remove('selected'));
+  document.querySelector('#detail-options .option[data-val="yes"]').classList.add('selected');
+  document.getElementById('intro-next').disabled = true;
+  showScreen('screen-intro');
+});
+</script>
+</body>
+</html>
